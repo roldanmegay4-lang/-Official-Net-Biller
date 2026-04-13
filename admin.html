@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReiPays</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --topbar: #1e293b;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 13px; }
+
+  /* ── TOP LOGO BAR ── */
+  .topnav {
+    background: var(--topbar);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center;
+    padding: 0 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+    min-height: 44px;
+  }
+  .topnav-logo {
+    color: #fff; display: flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+  }
+  .logo-emoji { font-size: 1.4rem; line-height: 1; }
+  .logo-name  { font-size: 1rem; font-weight: 900; letter-spacing: -0.3px; color: #fff; }
+
+  /* ── BOTTOM NAV ── */
+  .bottomnav {
+    background: var(--topbar);
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center;
+    padding: 0 8px;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.22);
+    min-height: 50px;
+  }
+  .nav-strip {
+    display: flex; align-items: center; gap: 4px;
+    overflow-x: auto; flex: 1;
+    padding: 7px 0;
+    scrollbar-width: none;
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 10px;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: 7px;
+    border: 1.5px solid #334155;
+    background: #243044;
+    transition: all 0.18s;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .nav-item:hover { color: #fff; border-color: #4b6297; background: #2e4068; }
+  .nav-item.active {
+    color: #fff;
+    border-color: var(--primary);
+    background: #1e3a8a;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.25);
+  }
+  .nav-item .icon { font-size: 0.82rem; }
+  .badge {
+    background: var(--primary); color: #fff;
+    font-size: 0.58rem; padding: 1px 5px; border-radius: 99px; font-weight: 700;
+  }
+  .badge.green { background: var(--success); }
+
+  /* ── MAIN ── */
+  .main { padding: 62px 16px 70px; max-width: 1100px; margin: 0 auto; width: 100%; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { font-size: 1.1rem; font-weight: 700; }
+  .page-header p { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+  .card-title { font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .card-header-row .card-title { margin-bottom: 0; }
+
+  /* ── STATS ── */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .stat-card .s-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .s-val { font-size: 1.4rem; font-weight: 800; margin: 3px 0 1px; }
+  .stat-card .s-sub { font-size: 0.72rem; color: var(--muted); }
+  .stat-card.blue .s-val { color: var(--primary); }
+  .stat-card.green .s-val { color: var(--success); }
+  .stat-card.yellow .s-val { color: var(--warning); }
+  .stat-card.purple .s-val { color: #7c3aed; }
+
+  /* ── SEARCH ── */
+  .search-bar { position: relative; margin-bottom: 16px; }
+  .search-bar input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.9rem; background: #f8fafc; outline: none; transition: border 0.2s; }
+  .search-bar input:focus { border-color: var(--primary); background: #fff; }
+  .search-bar .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.95rem; }
+
+  /* ── BUTTONS ── */
+  .btn { padding: 7px 13px; border-radius: 7px; border: none; cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+  .btn-block { width: 100%; padding: 13px; font-size: 1rem; }
+
+  /* ── CUSTOMER CARDS ── */
+  .cust-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--card); margin-bottom: 12px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .cust-card:hover { background: #f0f6ff; border-color: #bfdbfe; }
+  .cust-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cust-name { font-weight: 700; font-size: 1rem; }
+  .cust-phone { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .cust-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: 0.73rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; }
+  .tag-blue { background: #eff6ff; color: var(--primary); }
+  .tag-gray { background: #f1f5f9; color: var(--muted); }
+  .tag-green { background: #f0fdf4; color: var(--success); }
+  .cust-notes { font-size: 0.78rem; color: var(--muted); margin-top: 8px; font-style: italic; border-top: 1px solid var(--border); padding-top: 7px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { background: var(--bg); padding: 10px 12px; text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .desktop-only { display: none; }
+  .mobile-only { display: block; }
+  @media (min-width: 700px) { .desktop-only { display: block; } .mobile-only { display: none; } }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: flex-end; justify-content: center; padding: 0; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 18px 18px 0 0; padding: 24px 20px; width: 100%; max-width: 540px; box-shadow: 0 -8px 40px rgba(0,0,0,0.18); animation: slideUp 0.28s ease; max-height: 92vh; overflow-y: auto; }
+  @media (min-width: 600px) { .modal-overlay { align-items: center; padding: 16px; } .modal { border-radius: var(--radius); max-height: 88vh; } }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); line-height: 1; }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 500px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; transition: border 0.2s; font-family: inherit; background: #f8fafc; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); background: #fff; }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* ── SIDE PANEL ── */
+  .panel-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 900; }
+  .panel-overlay.open { display: block; }
+  .side-panel { position: fixed; bottom: -100%; left: 0; right: 0; height: 90vh; background: #fff; z-index: 950; padding: 22px 18px; display: flex; flex-direction: column; gap: 16px; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 40px rgba(0,0,0,0.18); transition: bottom 0.32s cubic-bezier(.4,0,.2,1); overflow-y: auto; }
+  .side-panel.open { bottom: 0; }
+  @media (min-width: 600px) { .side-panel { left: auto; right: -440px; bottom: 0; top: 0; height: 100vh; width: 420px; border-radius: 0; transition: right 0.3s ease; } .side-panel.open { right: 0; bottom: 0; } }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; }
+  .panel-header h2 { font-size: 1rem; font-weight: 700; }
+  .panel-close { background: #f1f5f9; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); border-radius: 50%; width: 34px; height: 34px; display:flex;align-items:center;justify-content:center; }
+  .ref-display { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .ref-display strong { display: block; font-size: 0.72rem; margin-bottom: 4px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .ref-display span { font-size: 1rem; color: var(--text); font-weight: 700; letter-spacing: 1px; }
+  .compare-result { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 1rem; font-weight: 700; letter-spacing: 2px; min-height: 50px; word-break: break-all; line-height: 2; }
+  .char-match { color: var(--success); }
+  .char-miss { color: var(--danger); background: #fee2e2; border-radius: 3px; padding: 0 1px; }
+  .char-extra { color: var(--danger); text-decoration: underline; }
+  .match-status { font-size: 0.85rem; font-weight: 600; padding: 10px 14px; border-radius: 10px; text-align: center; }
+  .match-status.full { background: #dcfce7; color: var(--success); }
+  .match-status.partial { background: #fee2e2; color: var(--danger); }
+  .match-status.empty { background: #f1f5f9; color: var(--muted); }
+
+  /* ── PAYMENT CARDS ── */
+  .payment-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .payment-card:hover { background: #f0f6ff; border-color: #bfdbfe; }
+  .p-name { font-weight: 700; font-size: 1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .time-badge { font-size: 0.7rem; font-weight: 500; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 99px; }
+  .p-ref { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .p-ref label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .ref-btn { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 6px 16px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+  .ref-btn:hover { background: var(--primary); color: #fff; }
+
+  /* ── CONFIRMED ── */
+  .confirmed-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .confirmed-card:hover { background: #dcfce7; border-color: #86efac; }
+  .c-name { font-weight: 700; font-size: 0.95rem; color: var(--success); }
+  .c-ref { font-size: 0.8rem; color: #16a34a; letter-spacing: 1px; margin-top: 3px; }
+  .c-date { font-size: 0.74rem; color: var(--muted); text-align: right; white-space: nowrap; }
+  .confirmed-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+  /* ── ADD PAYMENT ── */
+  .add-payment-row { display: flex; flex-direction: column; gap: 10px; }
+  .add-payment-row input { padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; background: #f8fafc; width: 100%; }
+  .add-payment-row input:focus { border-color: var(--primary); background: #fff; }
+  @media (min-width: 600px) { .add-payment-row { flex-direction: row; align-items: center; } .add-payment-row input { flex: 1; } }
+
+  /* ── EMPTY ── */
+  .empty { text-align: center; padding: 40px 0; color: var(--muted); }
+  .empty .e-icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .empty p { font-size: 0.875rem; }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; padding: 11px 22px; border-radius: 99px; font-size: 0.875rem; z-index: 2000; box-shadow: 0 8px 30px rgba(0,0,0,0.2); opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border: 2px solid var(--success); }
+  .toast.error { border: 2px solid var(--danger); }
+
+  /* ── SUBSCRIPTIONS ── */
+  .sub-plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .sub-plan-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 20px 18px 16px; background: var(--card); box-shadow: var(--shadow); position: relative; transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer; }
+  .sub-plan-card:hover { border-color: var(--primary); box-shadow: 0 4px 20px rgba(37,99,235,0.12); }
+  .sub-plan-badge { position: absolute; top: 12px; right: 12px; background: #eff6ff; color: var(--primary); font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .sub-plan-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+  .sub-plan-price { font-size: 1.9rem; font-weight: 900; color: var(--primary); }
+  .sub-plan-price span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+  .sub-plan-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .sub-add-row { display: flex; flex-direction: column; gap: 10px; }
+  @media (min-width: 600px) { .sub-add-row { flex-direction: row; align-items: flex-end; } }
+  .sub-add-row .form-group { flex: 1; }
+
+  /* ── TRANSACTION STORAGE ── */
+  .txn-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 12px; margin-bottom: 18px; }
+  .txn-add-row { display: flex; flex-direction: column; gap: 10px; }
+  @media (min-width: 600px) { .txn-add-row { flex-direction: row; align-items: flex-end; } }
+  .txn-add-row .form-group { flex: 1; }
+  .txn-entry {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+    background: var(--card); margin-bottom: 6px;
+  }
+  .txn-entry-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; flex-wrap: wrap; }
+  .txn-name { font-weight: 700; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 70px; }
+  .txn-chip { font-size: 0.72rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .txn-chip-ref { background: #eff6ff; color: var(--primary); font-family: monospace; letter-spacing: 0.5px; }
+  .txn-chip-phone { background: #f0fdf4; color: var(--success); }
+  .txn-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab { padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; border: 1.5px solid var(--border); background: transparent; cursor: pointer; color: var(--muted); transition: all 0.16s; }
+  .filter-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .filter-tab:hover:not(.active) { background: var(--bg); }
+
+  /* ── TXN DETAIL MODAL ── */
+  .txn-detail-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+  .txn-detail-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .txn-detail-val { font-size: 0.95rem; font-weight: 700; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .txn-detail-val.ref { font-family: monospace; letter-spacing: 1.5px; color: var(--primary); }
+  .txn-detail-val.phone { color: var(--success); }
+  .txn-entry { cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .txn-entry:hover { background: #f0f6ff; border-color: #bfdbfe; }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e293b 100%);
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  #login-screen.visible { display: flex; }
+  .login-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 36px 32px 28px;
+    width: 100%; max-width: 360px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+    animation: loginFadeIn 0.35s ease;
+  }
+  @keyframes loginFadeIn { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .login-logo { text-align: center; margin-bottom: 22px; }
+  .login-logo .logo-big { font-size: 2.8rem; line-height: 1; }
+  .login-logo h1 { font-size: 1.5rem; font-weight: 900; color: #1e293b; letter-spacing: -0.5px; margin-top: 6px; }
+  .login-logo p { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .login-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .login-field label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .login-field input {
+    padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.95rem; outline: none; background: #f8fafc;
+    transition: border 0.2s, box-shadow 0.2s;
+  }
+  .login-field input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .login-field input.error { border-color: var(--danger); background: #fff5f5; }
+  .login-error { background: #fee2e2; color: var(--danger); font-size: 0.8rem; font-weight: 600; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: none; text-align: center; }
+  .login-error.show { display: block; }
+  .btn-login {
+    width: 100%; padding: 14px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff; font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.3px; margin-top: 4px;
+    box-shadow: 0 4px 16px rgba(37,99,235,0.35);
+    transition: all 0.2s;
+  }
+  .btn-login:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); box-shadow: 0 6px 20px rgba(37,99,235,0.45); }
+  .btn-login:active { transform: scale(0.98); }
+  .login-footer { text-align: center; margin-top: 18px; font-size: 0.72rem; color: #94a3b8; }
+  .logout-btn {
+    margin-left: auto; padding: 5px 12px; border-radius: 7px; border: 1.5px solid #334155;
+    background: #243044; color: #94a3b8; font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  }
+  .logout-btn:hover { color: #fff; border-color: var(--danger); background: #7f1d1d; }
+  .show-pass-toggle { position: relative; }
+  .show-pass-toggle input { padding-right: 44px; width: 100%; }
+  .toggle-eye {
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 1rem; color: var(--muted);
+    padding: 0; line-height: 1;
+  }
+
+
+
+
+  /* ── QR ADMIN OVERLAY ── */
+  .qr-admin-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1600;
+    background: #0f172a; flex-direction: column; overflow: hidden;
+  }
+  .qr-admin-overlay.open { display: flex; }
+  .qr-admin-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; background: #1e293b;
+    border-bottom: 1.5px solid #334155; flex-wrap: wrap; gap: 10px; flex-shrink: 0;
+  }
+  .qr-admin-topbar h2 { color: #e2e8f0; font-size: 1rem; font-weight: 700; }
+  .qr-admin-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .qr-admin-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 16px; }
+  .qr-admin-card {
+    background: #1e293b; border: 1.5px solid #334155;
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .qr-admin-card-header { display: flex; gap: 8px; align-items: center; }
+  .qr-plan-name-input {
+    flex: 1; background: #0f172a; border: 1.5px solid #334155; border-radius: 6px;
+    color: #e2e8f0; padding: 6px 10px; font-size: 0.85rem; outline: none;
+    font-family: inherit; transition: border 0.2s;
+  }
+  .qr-plan-name-input:focus { border-color: #3b82f6; }
+  .qr-image-preview {
+    min-height: 130px; background: #0f172a; border-radius: 8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; border: 1px solid #1e293b;
+  }
+  .qr-image-preview img { width: 100%; display: block; border-radius: 8px; }
+  .qr-placeholder { text-align: center; color: #4b5563; padding: 20px; }
+  .qr-ph-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+
+  /* ── CUSTOMER PREVIEW MODAL ── */
+  .customer-preview-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1700;
+    background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px;
+  }
+  .customer-preview-overlay.open { display: flex; }
+  .customer-preview-box {
+    background: #1a1a2e; border-radius: 16px; overflow: hidden;
+    width: 100%; max-width: 480px; max-height: 90vh;
+    display: flex; flex-direction: column; box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .customer-preview-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: #0f0f1e; border-bottom: 1px solid #2a2a45;
+    flex-shrink: 0;
+  }
+  .customer-preview-header span { color: #a0aaff; font-size: 0.82rem; font-weight: 700; }
+  .customer-preview-content { overflow-y: auto; padding: 16px; flex: 1; }
+  .cprev-title { text-align:center;font-size:1.1rem;font-weight:700;color:#e0e0ff;margin-bottom:3px; }
+  .cprev-subtitle { text-align:center;font-size:0.75rem;color:#8888aa;margin-bottom:16px; }
+  .cprev-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:380px;margin:0 auto; }
+  .cprev-card { background:#2a2a45;border:2px solid #3a3a60;border-radius:12px;padding:10px;text-align:center; }
+  .cprev-label { font-size:0.75rem;font-weight:700;color:#a0aaff;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px; }
+  .cprev-qr { width:100%;border-radius:6px;display:block; }
+  .cprev-no-qr { background:#111;border-radius:6px;height:90px;display:flex;align-items:center;justify-content:center;color:#333;font-size:0.72rem; }
+
+</style>
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="visible">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-big">💳</div>
+      <h1>ReiPays</h1>
+      <p>Admin Access Only</p>
+    </div>
+    <div class="login-error" id="login-error">❌ Incorrect username or password.</div>
+    <div class="login-field">
+      <label>Email</label>
+      <input type="email" id="login-username" placeholder="Enter email address" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <div class="show-pass-toggle">
+        <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+        <button class="toggle-eye" onclick="toggleEye()" id="eye-btn" title="Show/hide password">👁️</button>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">🔐 Sign In</button>
+    <div class="login-footer">ReiPays © 2025 · Secure Admin Panel</div>
+    <div style="margin-top:14px;text-align:center;">
+      <span style="font-size:0.78rem;color:#94a3b8;">Don't have an account? </span>
+      <button onclick="toggleRegister()" style="background:none;border:none;color:#2563eb;font-size:0.78rem;font-weight:700;cursor:pointer;text-decoration:underline;">Register</button>
+    </div>
+    <!-- REGISTER FORM (hidden by default) -->
+    <div id="register-section" style="display:none;margin-top:16px;border-top:1px solid #e2e8f0;padding-top:16px">
+      <div style="font-size:0.85rem;font-weight:700;color:#1e293b;margin-bottom:12px;text-align:center;">📝 Create Account</div>
+      <div class="login-error" id="register-error"></div>
+      <div id="register-success" style="display:none;background:#dcfce7;color:#16a34a;font-size:0.8rem;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:12px;text-align:center;"></div>
+      <div class="login-field"><label>Full Name</label><input type="text" id="reg-name" placeholder="Enter your full name" /></div>
+      <div class="login-field"><label>Email</label><input type="email" id="reg-username" placeholder="Enter your email address" /></div>
+      <div class="login-field"><label>Password</label><div class="show-pass-toggle"><input type="password" id="reg-password" placeholder="Create a password" /><button class="toggle-eye" onclick="toggleRegEye()" id="reg-eye-btn">👁️</button></div></div>
+      <button onclick="doRegister()" style="width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:0.95rem;font-weight:700;margin-top:4px;">✅ Register</button>
+      <div style="text-align:center;margin-top:10px"><button onclick="toggleRegister()" style="background:none;border:none;color:#64748b;font-size:0.78rem;cursor:pointer;">← Back to Sign In</button></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- TOP LOGO BAR -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <span class="logo-emoji">💳</span>
+    <span class="logo-name">ReiPays</span>
+  </div>
+  <button class="btn-receiver-edit" id="edit-receiver-btn" onclick="openReceiverModal()" style="display:none;margin-left:auto;padding:5px 12px;border-radius:7px;border:1.5px solid #334155;background:#243044;color:#93c5fd;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 0.18s;">✏️ Edit Receiver</button>
+  <button class="logout-btn" id="logout-btn" onclick="doLogout()" style="display:none;margin-left:8px">🚪 Logout</button>
+</nav>
+
+
+
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <div class="nav-strip">
+    <div class="nav-item" onclick="showPage('latest')"><span class="icon">🔔</span> Latest Payments <span class="badge" id="latest-badge">0</span></div>
+    <div class="nav-item" onclick="showPage('transactions')"><span class="icon">📋</span> Manual Listing</div>
+    <div class="nav-item" onclick="showPage('confirmed')"><span class="icon">✅</span> Confirmed <span class="badge green" id="confirmed-badge">0</span></div>
+    <div class="nav-item" onclick="showPage('subscriptions')"><span class="icon">🎯</span> Subscriptions</div>
+    <div class="nav-item active" onclick="showPage('registry')"><span class="icon">📋</span> Registry</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- LATEST PAYMENTS -->
+  <div class="page" id="page-latest">
+    <div class="page-header"><h1>🔔 Latest Payments</h1><p>Review and verify incoming customer payments</p></div>
+    <div class="card"><div class="card-title">🕐 Pending Verification</div><div id="latest-list"></div></div>
+
+    <!-- Stats row moved from Manual Listing -->
+    <div class="stats-row" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-bottom:16px">
+      <div class="stat-card blue"><div class="s-label">Total Entries</div><div class="s-val" id="txn-stat-total">0</div><div class="s-sub">Stored</div></div>
+      <div class="stat-card green"><div class="s-label">Confirmed</div><div class="s-val" id="txn-stat-confirmed">0</div><div class="s-sub">Verified</div></div>
+      <div class="stat-card yellow"><div class="s-label">Pending</div><div class="s-val" id="txn-stat-pending">0</div><div class="s-sub">Unverified</div></div>
+      <div class="stat-card purple"><div class="s-label">Manual</div><div class="s-val" id="txn-stat-manual">0</div><div class="s-sub">Added manually</div></div>
+    </div>
+
+    <!-- Stored Transactions list (from Manual Listing) -->
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">📦 Stored Transactions</div>
+        <button class="btn btn-ghost btn-sm" onclick="exportTxn()">⬇️ Export CSV</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="txn-search" placeholder="Search reference, name, mobile…" oninput="renderTransactions()" />
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setTxnFilter('confirmed',this)">✅ Confirmed</button>
+        <button class="filter-tab" onclick="setTxnFilter('pending',this)">🕐 Pending</button>
+        <button class="filter-tab" onclick="setTxnFilter('manual',this)">📝 Manually Listed</button>
+      </div>
+      <div id="txn-list"></div>
+    </div>
+  </div>
+
+  <!-- CONFIRMED -->
+  <div class="page" id="page-confirmed">
+    <div class="page-header"><h1>✅ Confirmed Payments</h1><p>Payments that have been successfully verified</p></div>
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">✔️ Verified Records</div>
+        <button class="btn btn-ghost btn-sm" onclick="exportConfirmed()">⬇️ Export CSV</button>
+      </div>
+      <div id="confirmed-list"></div>
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTIONS -->
+  <div class="page" id="page-subscriptions">
+    <div class="page-header"><h1>🎯 Subscription Plans</h1><p>Define plan names &amp; prices — these power the Plan selector in the customer form.</p></div>
+    <div class="card">
+      <div class="card-title">➕ Add New Plan</div>
+      <div class="sub-add-row">
+        <div class="form-group"><label>Plan Name *</label><input type="text" id="sub-name-input" placeholder="e.g. Basic, Premium, VIP…" /></div>
+        <div class="form-group"><label>Price (₱) *</label><input type="number" id="sub-price-input" placeholder="e.g. 299" min="0" step="0.01" /></div>
+        <div class="form-group"><label>Billing Period</label><input type="text" id="sub-period-input" placeholder="e.g. /month" /></div>
+        <button class="btn btn-primary" style="align-self:flex-end;white-space:nowrap" onclick="addSubscriptionPlan()">💾 Save Plan</button>
+      </div>
+    </div>
+    <div id="sub-plans-grid" class="sub-plans-grid"></div>
+  </div>
+
+  <!-- REGISTRY -->
+  <div class="page active" id="page-registry">
+    <div class="page-header"><h1>📋 Customer Registry</h1><p>Manage and edit all customer details</p></div>
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="s-label">Customers</div><div class="s-val" id="stat-total">0</div><div class="s-sub">Registered</div></div>
+      <div class="stat-card yellow"><div class="s-label">Pending</div><div class="s-val" id="stat-pending">0</div><div class="s-sub">Awaiting verify</div></div>
+      <div class="stat-card green"><div class="s-label">Confirmed</div><div class="s-val" id="stat-confirmed">0</div><div class="s-sub">Verified</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">👥 All Customers</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddCustomer()">+ Add Customer</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="registry-search" placeholder="Search name, place, barangay, phone..." oninput="renderRegistry()" />
+      </div>
+      <div class="mobile-only" id="registry-cards"></div>
+      <div class="desktop-only">
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Region</th><th>Barangay</th><th>Place</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody id="registry-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION STORAGE -->
+  <div class="page" id="page-transactions">
+    <div class="page-header"><h1>📋 Manual Listing</h1><p>Insert the Reference Number from Registered Receiver's GCash</p></div>
+
+
+
+    <!-- Add manual entry -->
+    <div class="card">
+      <div class="card-title">➕ Add Manual Entry</div>
+      <div class="txn-add-row">
+        <div class="form-group"><label>Customer (from Registry) *</label><select id="txn-customer-select"><option value="">— Select Customer —</option></select></div>
+        <div class="form-group"><label>Reference Number *</label><input type="text" id="txn-ref-input" placeholder="" /></div>
+        <button class="btn btn-primary" style="align-self:flex-end;white-space:nowrap" onclick="addTxnEntry()">💾 Store Entry</button>
+      </div>
+    </div>
+
+    <!-- Manually Listed section -->
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">📝 Manually Listed</div>
+        <button class="btn btn-ghost btn-sm" onclick="exportManualEntries()">⬇️ Export CSV</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="manual-search" placeholder="Search name, reference, mobile…" oninput="renderManualList()" />
+      </div>
+      <div id="manual-list"></div>
+    </div>
+
+  </div>
+
+</div><!-- /main -->
+
+<!-- ADD/EDIT CUSTOMER MODAL -->
+<div class="modal-overlay" id="customer-modal">
+  <div class="modal">
+    <div class="modal-title"><span id="modal-title-text">➕ Add Customer</span><button class="modal-close" onclick="closeModal('customer-modal')">×</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="f-name" placeholder="e.g. Juan dela Cruz" /></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="f-phone" placeholder="e.g. 0912-345-6789" /></div>
+      <div class="form-group"><label>Payment Plan</label><select id="f-plan"><option value="">Select plan</option></select></div>
+      <div class="form-group"><label>Region</label><input type="text" id="f-region" placeholder="e.g. Region III" /></div>
+      <div class="form-group"><label>Barangay</label><input type="text" id="f-barangay" placeholder="e.g. Brgy. San Jose" /></div>
+      <div class="form-group"><label>Place / City / Municipality</label><input type="text" id="f-place" placeholder="e.g. San Fernando, Pampanga" /></div>
+      <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Any additional notes..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('customer-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PLAN MODAL -->
+<div class="modal-overlay" id="sub-modal">
+  <div class="modal">
+    <div class="modal-title"><span>✏️ Edit Plan</span><button class="modal-close" onclick="closeModal('sub-modal')">×</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Plan Name *</label><input type="text" id="sub-edit-name" /></div>
+      <div class="form-group"><label>Price (₱) *</label><input type="number" id="sub-edit-price" min="0" step="0.01" /></div>
+      <div class="form-group full"><label>Billing Period</label><input type="text" id="sub-edit-period" placeholder="e.g. /month" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('sub-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditedPlan()">💾 Update Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- REF SIDE PANEL -->
+<div class="panel-overlay" id="panel-overlay" onclick="closePanel()"></div>
+<div class="side-panel" id="ref-panel">
+  <div class="panel-header"><h2>🔐 Verify Reference Number</h2><button class="panel-close" onclick="closePanel()">✕</button></div>
+  <div class="ref-display"><strong>Customer</strong><span id="panel-customer-name">—</span></div>
+  <div class="ref-display"><strong>Submitted Reference Number</strong><span id="panel-ref-number">—</span></div>
+  <div class="form-group">
+    <label>📋 Paste Admin's Referral Code</label>
+    <input type="text" id="admin-code-input" placeholder="Paste admin referral code here..." oninput="compareCode()" style="letter-spacing:1px;font-size:0.95rem;" />
+  </div>
+  <div>
+    <div style="font-size:0.72rem;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Comparison Result</div>
+    <div class="compare-result" id="compare-display"><span style="color:var(--muted);font-size:0.82rem;font-weight:400;letter-spacing:0;">Paste the admin code above to compare...</span></div>
+  </div>
+  <div class="match-status empty" id="match-status">Awaiting input...</div>
+  <div style="margin-top:auto;padding-top:8px;">
+    <button class="btn btn-success btn-block" onclick="confirmPayment()">✅ Confirm Payment</button>
+  </div>
+</div>
+
+<!-- TXN DETAIL MODAL -->
+<div class="modal-overlay" id="txn-detail-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">
+      <span>🗄️ Transaction Detail</span>
+      <button class="modal-close" onclick="closeModal('txn-detail-modal')">×</button>
+    </div>
+    <div id="txn-detail-view">
+      <div class="txn-detail-row"><div class="txn-detail-label">Name</div><div class="txn-detail-val" id="td-name">—</div></div>
+      <div class="txn-detail-row"><div class="txn-detail-label">Phone Number</div><div class="txn-detail-val phone" id="td-phone">—</div></div>
+      <div class="txn-detail-row"><div class="txn-detail-label">Reference Number</div><div class="txn-detail-val ref" id="td-ref">—</div></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0 12px"/>
+    <div style="font-size:0.75rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Edit Entry</div>
+    <div class="form-grid" style="grid-template-columns:1fr">
+      <div class="form-group"><label>Name</label><input type="text" id="tde-name" placeholder="Customer name"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="tde-phone" placeholder="e.g. 0912-345-6789"/></div>
+      <div class="form-group"><label>Reference Number *</label><input type="text" id="tde-ref" placeholder="" style="font-family:monospace;letter-spacing:1px"/></div>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="btn btn-danger btn-sm" onclick="deleteTxnEntry(activeTxnId);closeModal('txn-detail-modal')">🗑️ Delete</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="closeModal('txn-detail-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveTxnDetail()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- CONFIRMED DETAIL MODAL -->
+<div class="modal-overlay" id="confirmed-detail-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">
+      <span>✅ Confirmed Payment</span>
+      <button class="modal-close" onclick="closeModal('confirmed-detail-modal')">×</button>
+    </div>
+    <div class="txn-detail-row"><div class="txn-detail-label">Name</div><div class="txn-detail-val" id="cd-name">—</div></div>
+    <div class="txn-detail-row"><div class="txn-detail-label">Reference Number</div><div class="txn-detail-val ref" id="cd-ref">—</div></div>
+    <div class="txn-detail-row"><div class="txn-detail-label">Confirmed At</div><div class="txn-detail-val" id="cd-date">—</div></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('confirmed-detail-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- RECEIVER EDIT MODAL -->
+<div class="modal-overlay" id="receiver-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">
+      <span>📬 Edit Receiver</span>
+      <button class="modal-close" onclick="closeModal('receiver-modal')">×</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-bottom:14px">Only 1 receiver is allowed. This is the GCash account your customers will pay to.</p>
+    <div class="form-grid" style="grid-template-columns:1fr">
+      <div class="form-group">
+        <label>Receiver Name *</label>
+        <input type="text" id="recv-name-input" placeholder="e.g. Juan dela Cruz"/>
+      </div>
+      <div class="form-group">
+        <label>GCash / Account Number *</label>
+        <input type="tel" id="recv-num-input" placeholder="e.g. 09XX XXX XXXX"/>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">QR Code Management</div>
+      <button class="btn btn-primary btn-block" onclick="openQRAdmin()" style="margin-bottom:0">🎨 Edit QR Codes</button>
+    </div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn btn-ghost" onclick="closeModal('receiver-modal')">Cancel</button>
+      <button class="btn btn-success" onclick="saveReceiver()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR ADMIN OVERLAY -->
+<div class="qr-admin-overlay" id="qr-admin-overlay">
+  <div class="qr-admin-topbar">
+    <h2>🎨 Edit QR Codes — Admin</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="openCustomerPreview()" style="border-color:#4b5563;color:#94a3b8">👁️ Preview as Customer</button>
+      <button class="btn btn-primary btn-sm" onclick="shareQRPaymentLink()" style="background:#7c3aed;border-color:#7c3aed">🔗 Share QR Payment Link</button>
+      <button class="btn btn-success btn-sm" onclick="saveQRPlansAndClose()">💾 Save &amp; Close</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeQRAdmin()" style="border-color:#4b5563;color:#94a3b8">✕ Close</button>
+    </div>
+  </div>
+  <div class="qr-admin-body">
+    <p style="font-size:0.78rem;color:#64748b;margin-bottom:16px">Edit plan names and upload QR code images. Changes are saved to local storage and reflected on the customer payment page.</p>
+    <div id="qr-admin-grid" class="qr-admin-grid"></div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #1e293b">
+      <button class="btn btn-primary" onclick="addQRPlan()">➕ Add Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER PREVIEW OVERLAY -->
+<div class="customer-preview-overlay" id="customer-preview-overlay">
+  <div class="customer-preview-box">
+    <div class="customer-preview-header">
+      <span>👁️ Customer View Preview</span>
+      <button class="modal-close" onclick="closeCustomerPreview()" style="color:#8888aa">×</button>
+    </div>
+    <div class="customer-preview-content" id="customer-preview-content">
+      <!-- dynamically rendered -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let customers = [
+  {id:1,name:"Maria Santos",phone:"0912-345-6789",plan:"Monthly",region:"Region IV-A",barangay:"Brgy. Poblacion",place:"Calamba, Laguna",notes:"Preferred contact in mornings."},
+  {id:2,name:"Jose Reyes",phone:"0923-456-7890",plan:"Weekly",region:"Region III",barangay:"Brgy. San Jose",place:"San Fernando, Pampanga",notes:""},
+  {id:3,name:"Ana Dela Cruz",phone:"0934-567-8901",plan:"Bi-Weekly",region:"NCR",barangay:"Brgy. Bagong Ilog",place:"Pasig City",notes:"Payment via GCash only."},
+];
+let latestPayments = [
+  {id:1,name:"Maria Santos",ref:"REF-884712",time:"Today, 10:23 AM"},
+  {id:2,name:"Jose Reyes",ref:"REF-229543",time:"Today, 9:05 AM"},
+];
+let confirmedPayments = [];
+let subscriptionPlans = [
+  {id:1,name:"Weekly",price:99,period:"/week"},
+  {id:2,name:"Bi-Weekly",price:179,period:"/bi-week"},
+  {id:3,name:"Monthly",price:299,period:"/month"},
+  {id:4,name:"Quarterly",price:799,period:"/quarter"},
+];
+// Transaction storage: pulled from payments + manual entries
+let txnEntries = [
+  {id:1,name:"Maria Santos",ref:"REF-884712",phone:"0912-345-6789",status:"pending",source:"auto",addedAt:"Today, 10:23 AM"},
+  {id:2,name:"Jose Reyes",ref:"REF-229543",phone:"0923-456-7890",status:"pending",source:"auto",addedAt:"Today, 9:05 AM"},
+];
+let nextCustId=4, nextPayId=3, nextSubId=5, nextTxnId=3;
+let editingCustId=null, editingSubId=null, activePanelPayId=null, isFullMatch=false;
+let txnFilter="confirmed";
+
+// ── NAV ──
+const PAGE_MAP = {latest:0, transactions:1, confirmed:2, subscriptions:3, registry:4};
+function showPage(p){
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+  document.getElementById("page-"+p).classList.add("active");
+  document.querySelectorAll(".bottomnav .nav-item")[PAGE_MAP[p]].classList.add("active");
+  if(p==="registry")renderRegistry();
+  if(p==="latest"){renderLatest();}
+  if(p==="confirmed")renderConfirmed();
+  if(p==="subscriptions")renderSubscriptions();
+  if(p==="transactions"){renderTransactions();renderManualList();populateCustomerSelect();updateTxnStats();}
+}
+
+// ── SUBSCRIPTIONS ──
+function renderSubscriptions(){
+  const grid=document.getElementById("sub-plans-grid");
+  if(!subscriptionPlans.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="e-icon">🎯</div><p>No plans yet. Add one above!</p></div>`;return;}
+  grid.innerHTML=subscriptionPlans.map(p=>`
+    <div class="sub-plan-card" onclick="openEditPlan(${p.id})">
+      <div class="sub-plan-badge">Subscription</div>
+      <div class="sub-plan-name">${p.name}</div>
+      <div class="sub-plan-price">₱${parseFloat(p.price).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})}<span>${p.period||""}</span></div>
+      <div class="sub-plan-actions">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditPlan(${p.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deletePlan(${p.id})">🗑️ Delete</button>
+      </div>
+    </div>`).join("");
+}
+function addSubscriptionPlan(){
+  const name=document.getElementById("sub-name-input").value.trim();
+  const price=parseFloat(document.getElementById("sub-price-input").value);
+  const period=document.getElementById("sub-period-input").value.trim();
+  if(!name){showToast("Plan name is required!","error");return;}
+  if(isNaN(price)||price<0){showToast("Enter a valid price!","error");return;}
+  subscriptionPlans.push({id:nextSubId++,name,price,period});
+  document.getElementById("sub-name-input").value="";
+  document.getElementById("sub-price-input").value="";
+  document.getElementById("sub-period-input").value="";
+  renderSubscriptions();populatePlanDropdown();
+  showToast(`Plan "${name}" added!`,"success");
+}
+function openEditPlan(id){
+  const p=subscriptionPlans.find(x=>x.id===id);if(!p)return;
+  editingSubId=id;
+  document.getElementById("sub-edit-name").value=p.name;
+  document.getElementById("sub-edit-price").value=p.price;
+  document.getElementById("sub-edit-period").value=p.period;
+  openModal("sub-modal");
+}
+function saveEditedPlan(){
+  const name=document.getElementById("sub-edit-name").value.trim();
+  const price=parseFloat(document.getElementById("sub-edit-price").value);
+  const period=document.getElementById("sub-edit-period").value.trim();
+  if(!name){showToast("Plan name is required!","error");return;}
+  if(isNaN(price)||price<0){showToast("Enter a valid price!","error");return;}
+  const i=subscriptionPlans.findIndex(x=>x.id===editingSubId);
+  subscriptionPlans[i]={...subscriptionPlans[i],name,price,period};
+  closeModal("sub-modal");renderSubscriptions();populatePlanDropdown();
+  showToast("Plan updated!","success");
+}
+function deletePlan(id){
+  if(!confirm("Delete this subscription plan?"))return;
+  subscriptionPlans=subscriptionPlans.filter(x=>x.id!==id);
+  renderSubscriptions();populatePlanDropdown();showToast("Plan deleted.","success");
+}
+function populatePlanDropdown(){
+  const sel=document.getElementById("f-plan");const cur=sel.value;
+  sel.innerHTML=`<option value="">Select plan</option>`+
+    subscriptionPlans.map(p=>`<option value="${p.name}"${p.name===cur?" selected":""}>${p.name} — ₱${parseFloat(p.price).toLocaleString("en-PH",{minimumFractionDigits:2})}${p.period}</option>`).join("");
+}
+
+// ── REGISTRY ──
+function renderRegistry(){
+  populatePlanDropdown();
+  const q=document.getElementById("registry-search").value.toLowerCase();
+  const f=customers.filter(c=>c.name.toLowerCase().includes(q)||c.place.toLowerCase().includes(q)||c.barangay.toLowerCase().includes(q)||c.phone.toLowerCase().includes(q)||c.region.toLowerCase().includes(q));
+  const cardsEl=document.getElementById("registry-cards");
+  cardsEl.innerHTML=f.length?f.map(c=>{
+    const plan=subscriptionPlans.find(p=>p.name===c.plan);
+    const pLabel=plan?` · ₱${parseFloat(plan.price).toLocaleString("en-PH",{minimumFractionDigits:2})}${plan.period}`:"";
+    return `<div class="cust-card" onclick="openEditCustomer(${c.id})">
+      <div class="cust-card-top">
+        <div><div class="cust-name">${c.name}</div><div class="cust-phone">${c.phone||"—"}</div></div>
+        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditCustomer(${c.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCustomer(${c.id})">🗑️</button>
+          <span style="color:var(--muted);font-size:1.1rem">›</span>
+        </div>
+      </div>
+      <div class="cust-tags">
+        ${c.plan?`<span class="tag tag-blue">${c.plan}${pLabel}</span>`:""}
+        ${c.region?`<span class="tag tag-gray">📍 ${c.region}</span>`:""}
+        ${c.barangay?`<span class="tag tag-gray">${c.barangay}</span>`:""}
+        ${c.place?`<span class="tag tag-green">${c.place}</span>`:""}
+      </div>
+      ${c.notes?`<div class="cust-notes">💬 ${c.notes}</div>`:""}
+    </div>`;
+  }).join(""):
+  `<div class="empty"><div class="e-icon">🔍</div><p>No customers found.</p></div>`;
+
+  const tbody=document.getElementById("registry-body");
+  tbody.innerHTML=f.length?f.map(c=>{
+    const plan=subscriptionPlans.find(p=>p.name===c.plan);
+    const pLabel=plan?` — ₱${parseFloat(plan.price).toLocaleString("en-PH",{minimumFractionDigits:2})}${plan.period}`:"";
+    return `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.phone||"<span style=color:var(--muted)>—</span>"}</td>
+      <td><span style="background:#eff6ff;color:var(--primary);padding:2px 10px;border-radius:99px;font-size:0.75rem;font-weight:600">${c.plan?c.plan+pLabel:"—"}</span></td>
+      <td>${c.region||"—"}</td><td>${c.barangay||"—"}</td><td>${c.place||"—"}</td>
+      <td style="max-width:140px;font-size:0.78rem;color:var(--muted)">${c.notes||"—"}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-sm" onclick="openEditCustomer(${c.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="deleteCustomer(${c.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join(""):
+  `<tr><td colspan="8"><div class="empty"><div class="e-icon">🔍</div><p>No customers found.</p></div></td></tr>`;
+  updateStats();
+}
+function openAddCustomer(){
+  editingCustId=null;
+  document.getElementById("modal-title-text").textContent="➕ Add Customer";
+  ["name","phone","region","barangay","place","notes"].forEach(f=>document.getElementById("f-"+f).value="");
+  populatePlanDropdown();document.getElementById("f-plan").value="";
+  openModal("customer-modal");
+}
+function openEditCustomer(id){
+  const c=customers.find(x=>x.id===id);if(!c)return;
+  editingCustId=id;
+  document.getElementById("modal-title-text").textContent="✏️ Edit Customer";
+  ["name","phone","region","barangay","place","notes"].forEach(f=>document.getElementById("f-"+f).value=c[f]||"");
+  populatePlanDropdown();document.getElementById("f-plan").value=c.plan;
+  openModal("customer-modal");
+}
+function saveCustomer(){
+  const name=document.getElementById("f-name").value.trim();
+  if(!name){showToast("Name is required!","error");return;}
+  const data={name,phone:document.getElementById("f-phone").value.trim(),plan:document.getElementById("f-plan").value,region:document.getElementById("f-region").value.trim(),barangay:document.getElementById("f-barangay").value.trim(),place:document.getElementById("f-place").value.trim(),notes:document.getElementById("f-notes").value.trim()};
+  if(editingCustId){const i=customers.findIndex(c=>c.id===editingCustId);customers[i]={...customers[i],...data};showToast("Customer updated!","success");}
+  else{customers.push({id:nextCustId++,...data});showToast("Customer added!","success");}
+  closeModal("customer-modal");renderRegistry();
+}
+function deleteCustomer(id){
+  if(!confirm("Delete this customer?"))return;
+  customers=customers.filter(c=>c.id!==id);renderRegistry();populateCustomerSelect();showToast("Customer removed.","success");
+}
+function updateStats(){
+  document.getElementById("stat-total").textContent=customers.length;
+  document.getElementById("stat-pending").textContent=latestPayments.length;
+  document.getElementById("stat-confirmed").textContent=confirmedPayments.length;
+  document.getElementById("latest-badge").textContent=latestPayments.length;
+  document.getElementById("confirmed-badge").textContent=confirmedPayments.length;
+}
+
+// ── LATEST ──
+function renderLatest(){
+  const list=document.getElementById("latest-list");
+  if(!latestPayments.length){list.innerHTML=`<div class="empty"><div class="e-icon">🔔</div><p>No pending payments to verify.</p></div>`;updateStats();renderTransactions();return;}
+  const sorted=[...latestPayments].sort((a,b)=>b.id-a.id);
+  list.innerHTML=sorted.map(p=>`
+    <div class="payment-card" onclick="openPanel(${p.id})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="p-name">${p.name}<span class="time-badge">${p.time}</span></div>
+          <div class="p-ref"><label>Reference #:</label><span class="ref-btn">${p.ref}</span></div>
+        </div>
+        <span style="color:var(--muted);font-size:1.1rem;margin-top:2px">›</span>
+      </div>
+    </div>`).join("");updateStats();renderTransactions();
+}
+function addPayment(){
+  const name=document.getElementById("pay-name-input").value.trim();
+  const ref=document.getElementById("pay-ref-input").value.trim();
+  if(!name||!ref){showToast("Please enter name and reference number.","error");return;}
+  const now=new Date();
+  const time="Today, "+now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  const id=nextPayId++;
+  latestPayments.unshift({id,name,ref,time});
+  // auto-add to txn storage
+  const cust=customers.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  txnEntries.unshift({id:nextTxnId++,name,ref,phone:cust?cust.phone:"",status:"pending",source:"auto",addedAt:time});
+  document.getElementById("pay-name-input").value="";document.getElementById("pay-ref-input").value="";
+  renderLatest();showToast("Payment entry added!","success");
+}
+
+// ── PANEL ──
+function openPanel(payId){
+  const p=latestPayments.find(x=>x.id===payId);if(!p)return;
+  activePanelPayId=payId;isFullMatch=false;
+  document.getElementById("panel-customer-name").textContent=p.name;
+  document.getElementById("panel-ref-number").textContent=p.ref;
+  document.getElementById("admin-code-input").value="";
+  document.getElementById("compare-display").innerHTML=`<span style="color:var(--muted);font-size:0.82rem;font-weight:400;letter-spacing:0;">Paste the admin code above to compare...</span>`;
+  document.getElementById("match-status").className="match-status empty";
+  document.getElementById("match-status").textContent="Awaiting input...";
+  document.getElementById("panel-overlay").classList.add("open");
+  document.getElementById("ref-panel").classList.add("open");
+}
+function closePanel(){
+  document.getElementById("panel-overlay").classList.remove("open");
+  document.getElementById("ref-panel").classList.remove("open");
+  activePanelPayId=null;
+}
+function compareCode(){
+  const p=latestPayments.find(x=>x.id===activePanelPayId);if(!p)return;
+  const adminInput=document.getElementById("admin-code-input").value;
+  const refClean=p.ref.replace(/\s/g,"").toUpperCase();
+  const adminClean=adminInput.replace(/\s/g,"").toUpperCase();
+  if(!adminClean.length){
+    document.getElementById("compare-display").innerHTML=`<span style="color:var(--muted);font-size:0.82rem;font-weight:400;letter-spacing:0;">Paste the admin code above to compare...</span>`;
+    document.getElementById("match-status").className="match-status empty";
+    document.getElementById("match-status").textContent="Awaiting input...";
+    isFullMatch=false;return;
+  }
+  const maxLen=Math.max(refClean.length,adminClean.length);
+  let html="",allMatch=true;
+  for(let i=0;i<maxLen;i++){
+    const r=refClean[i]||"",a=adminClean[i]||"";
+    if(!a){html+=`<span class="char-miss">${r}</span>`;allMatch=false;}
+    else if(!r){html+=`<span class="char-extra">${a}</span>`;allMatch=false;}
+    else if(a===r){html+=`<span class="char-match">${a}</span>`;}
+    else{html+=`<span class="char-miss">${a}</span>`;allMatch=false;}
+  }
+  document.getElementById("compare-display").innerHTML=html;
+  isFullMatch=allMatch&&adminClean.length===refClean.length;
+  const s=document.getElementById("match-status");
+  if(isFullMatch){s.className="match-status full";s.textContent="✅ Perfect match! Ready to confirm.";}
+  else{s.className="match-status partial";s.textContent="❌ Code does not match. Check red characters.";}
+}
+function confirmPayment(){
+  if(!activePanelPayId)return;
+  if(!isFullMatch){showToast("Code does not match. Please verify again.","error");return;}
+  const p=latestPayments.find(x=>x.id===activePanelPayId);
+  const now=new Date();
+  const dateStr=now.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"});
+  const timeStr=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  const confirmedAt=`${dateStr}, ${timeStr}`;
+  confirmedPayments.unshift({...p,confirmedAt});
+  latestPayments=latestPayments.filter(x=>x.id!==activePanelPayId);
+  // update txn entry status
+  const te=txnEntries.find(x=>x.ref===p.ref);
+  if(te){te.status="confirmed";te.confirmedAt=confirmedAt;}
+  closePanel();renderLatest();updateStats();
+  showToast(`✅ ${p.name}"s payment confirmed!`,"success");
+}
+
+// ── CONFIRMED ──
+function renderConfirmed(){
+  const list=document.getElementById("confirmed-list");
+  if(!confirmedPayments.length){list.innerHTML=`<div class="empty"><div class="e-icon">✅</div><p>No confirmed payments yet.</p></div>`;updateStats();return;}
+  list.innerHTML=confirmedPayments.map(p=>`
+    <div class="confirmed-card" onclick="openConfirmedDetail('${p.id}')">
+      <div><div class="c-name">✔ ${p.name}</div><div class="c-ref">📎 ${p.ref}</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="c-date">🗓 ${p.confirmedAt}</div>
+        <span style="color:var(--muted);font-size:1.1rem">›</span>
+      </div>
+    </div>`).join("");updateStats();
+}
+function openConfirmedDetail(id){
+  const p=confirmedPayments.find(x=>String(x.id)===String(id));if(!p)return;
+  document.getElementById("cd-name").textContent=p.name||"—";
+  document.getElementById("cd-ref").textContent=p.ref||"—";
+  document.getElementById("cd-date").textContent=p.confirmedAt||"—";
+  openModal("confirmed-detail-modal");
+}
+function exportConfirmed(){
+  if(!confirmedPayments.length){showToast("No confirmed payments to export.","error");return;}
+  const rows=[["Name","Reference Number","Confirmed At"]];
+  confirmedPayments.forEach(p=>rows.push([p.name,p.ref,p.confirmedAt]));
+  dlCsv(rows,"confirmed_payments.csv");showToast("CSV exported!","success");
+}
+
+// ── TRANSACTION STORAGE ──
+function setTxnFilter(f,el){
+  txnFilter=f;
+  document.querySelectorAll(".filter-tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  renderTransactions();
+}
+function renderTransactions(){
+  const q=document.getElementById("txn-search").value.toLowerCase();
+  let list=txnEntries.filter(e=>{
+    const matchQ=!q||e.name.toLowerCase().includes(q)||e.ref.toLowerCase().includes(q)||(e.phone||"").includes(q);
+    const matchF=txnFilter==="all"||(txnFilter==="confirmed"&&e.status==="confirmed")||(txnFilter==="pending"&&e.status==="pending")||(txnFilter==="manual"&&e.source==="manual");
+    return matchQ&&matchF;
+  });
+  const el=document.getElementById("txn-list");
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="e-icon">🗄️</div><p>No entries found.</p></div>`;return;}
+  el.innerHTML=list.map(e=>`
+    <div class="txn-entry" onclick="openTxnDetail(${e.id})">
+      <div class="txn-entry-main">
+        <span class="txn-name">${e.name||"(no label)"}</span>
+        <span class="txn-chip txn-chip-phone">📱 ${e.phone||"—"}</span>
+        <span class="txn-chip txn-chip-ref" title="Click to copy" onclick="event.stopPropagation();copyRef('${e.ref}')" style="cursor:pointer">📎 ${e.ref}</span>
+      </div>
+      <span style="color:var(--muted);font-size:0.75rem;flex-shrink:0;">›</span>
+    </div>`).join("");
+  updateTxnStats();
+}
+function addTxnEntry(){
+  const custId=parseInt(document.getElementById("txn-customer-select").value);
+  const ref=document.getElementById("txn-ref-input").value.trim();
+  if(!custId){showToast("Please select a customer from the Registry!","error");return;}
+  if(!ref){showToast("Reference number is required!","error");return;}
+  const cust=customers.find(c=>c.id===custId);
+  if(!cust){showToast("Customer not found!","error");return;}
+  const now=new Date();
+  const addedAt=now.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})+", "+now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  txnEntries.unshift({id:nextTxnId++,name:cust.name,ref,phone:cust.phone||"",status:"pending",source:"manual",addedAt});
+  document.getElementById("txn-customer-select").value="";
+  document.getElementById("txn-ref-input").value="";
+  renderManualList();updateTxnStats();
+  showToast("Entry added to Manually Listed!","success");
+}
+// ── TXN DETAIL ──
+let activeTxnId=null;
+function openTxnDetail(id){
+  const e=txnEntries.find(x=>x.id===id);if(!e)return;
+  activeTxnId=id;
+  document.getElementById("td-name").textContent=e.name||"(no label)";
+  document.getElementById("td-phone").textContent=e.phone||"—";
+  document.getElementById("td-ref").textContent=e.ref;
+  document.getElementById("tde-name").value=e.name||"";
+  document.getElementById("tde-phone").value=e.phone||"";
+  document.getElementById("tde-ref").value=e.ref||"";
+  openModal("txn-detail-modal");
+}
+function saveTxnDetail(){
+  const e=txnEntries.find(x=>x.id===activeTxnId);if(!e)return;
+  const ref=document.getElementById("tde-ref").value.trim();
+  if(!ref){showToast("Reference number is required!","error");return;}
+  e.name=document.getElementById("tde-name").value.trim();
+  e.phone=document.getElementById("tde-phone").value.trim();
+  e.ref=ref;
+  closeModal("txn-detail-modal");
+  renderTransactions();updateTxnStats();
+  showToast("Entry updated!","success");
+}
+function deleteTxnEntry(id){
+  if(!confirm("Remove this transaction entry?"))return;
+  txnEntries=txnEntries.filter(x=>x.id!==id);
+  renderTransactions();renderManualList();updateTxnStats();showToast("Entry removed.","success");
+}
+function updateTxnStats(){
+  document.getElementById("txn-stat-total").textContent=txnEntries.length;
+  document.getElementById("txn-stat-confirmed").textContent=txnEntries.filter(x=>x.status==="confirmed").length;
+  document.getElementById("txn-stat-pending").textContent=txnEntries.filter(x=>x.status==="pending").length;
+  document.getElementById("txn-stat-manual").textContent=txnEntries.filter(x=>x.source==="manual").length;
+}
+function exportTxn(){
+  if(!txnEntries.length){showToast("No entries to export.","error");return;}
+  const rows=[["Name","Reference Number","Mobile Number","Status","Source","Added At","Confirmed At"]];
+  txnEntries.forEach(e=>rows.push([e.name,e.ref,e.phone||"",e.status,e.source,e.addedAt||"",e.confirmedAt||""]));
+  dlCsv(rows,"transaction_storage.csv");showToast("CSV exported!","success");
+}
+function dlCsv(rows,fname){
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,"\"")}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download=fname;a.click();
+}
+
+
+function populateCustomerSelect(){
+  const sel=document.getElementById("txn-customer-select");
+  if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Select Customer —</option>'+
+    customers.map(c=>`<option value="${c.id}"${c.id==cur?" selected":""}>${c.name}${c.phone?" · "+c.phone:""}</option>`).join("");
+}
+// ── MANUALLY LISTED ──
+function renderManualList(){
+  const q=(document.getElementById("manual-search")||{value:""}).value.toLowerCase();
+  const list=txnEntries.filter(e=>e.source==="manual"&&(
+    !q||e.name.toLowerCase().includes(q)||e.ref.toLowerCase().includes(q)||(e.phone||"").includes(q)
+  ));
+  const el=document.getElementById("manual-list");
+  if(!el)return;
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="e-icon">📝</div><p>No manual entries yet. Add one above!</p></div>`;return;}
+  el.innerHTML=list.map(e=>`
+    <div class="txn-entry" onclick="openTxnDetail(${e.id})">
+      <div class="txn-entry-main">
+        <span class="txn-name">${e.name||"(no label)"}</span>
+        <span class="txn-chip txn-chip-phone">📱 ${e.phone||"—"}</span>
+        <span class="txn-chip txn-chip-ref" title="Click to copy" onclick="event.stopPropagation();copyRef('${e.ref}')" style="cursor:pointer">📎 ${e.ref}</span>
+      </div>
+      <span style="color:var(--muted);font-size:0.75rem;flex-shrink:0;">›</span>
+    </div>`).join("");
+}
+function exportManualEntries(){
+  const list=txnEntries.filter(e=>e.source==="manual");
+  if(!list.length){showToast("No manual entries to export.","error");return;}
+  const rows=[["Name","Reference Number","Mobile Number","Added At"]];
+  list.forEach(e=>rows.push([e.name,e.ref,e.phone||"",e.addedAt||""]));
+  dlCsv(rows,"manually_listed.csv");showToast("CSV exported!","success");
+}
+
+// ── COPY REF ──
+function copyRef(ref){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ref).then(()=>showToast("📋 Copied: "+ref,"success")).catch(()=>fallbackCopy(ref));
+  } else { fallbackCopy(ref); }
+}
+function fallbackCopy(ref){
+  const ta=document.createElement("textarea");ta.value=ref;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand("copy");showToast("📋 Copied: "+ref,"success");}catch(e){showToast("Copy failed","error");}
+  document.body.removeChild(ta);
+}
+
+// ── MODAL / TOAST ──
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+document.querySelectorAll(".modal-overlay").forEach(m=>{m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open");});});
+function showToast(msg,type="success"){
+  const t=document.getElementById("toast");t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.className="toast",2800);
+}
+
+// ── INIT ──
+populatePlanDropdown();populateCustomerSelect();renderRegistry();renderLatest();renderConfirmed();renderSubscriptions();renderTransactions();renderManualList();updateStats();updateTxnStats();
+
+// ── SUPABASE INIT ──
+const SUPABASE_URL = 'https://gxqcictybnhkhtzazqwk.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4cWNpY3R5Ym5oa2h0emF6cXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMTY1MjcsImV4cCI6MjA5MTU5MjUyN30.-igm648TVOVB9oUrPmLD3FG0iGTUD0SOJdj5A1_i50g';
+const { createClient } = supabase;
+const sbClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── SUPABASE SETTINGS HELPERS ──
+async function saveSettingToSupabase(key, value) {
+  try {
+    const { error } = await sbClient.from('settings').upsert({ key, value: JSON.stringify(value) }, { onConflict: 'key' });
+    if (error) console.warn('Supabase save error:', error.message);
+  } catch(e) { console.warn('Supabase save failed:', e); }
+}
+async function loadSettingsFromSupabase() {
+  try {
+    const { data, error } = await sbClient.from('settings').select('key, value');
+    if (error || !data) return;
+    data.forEach(row => {
+      try {
+        const parsed = JSON.parse(row.value);
+        if (row.key === 'receiver') {
+          receiverData = parsed;
+          localStorage.setItem(RECV_KEY, row.value);
+        }
+        if (row.key === 'qr_plans') {
+          if (Array.isArray(parsed) && parsed.length) {
+            qrPlans = parsed;
+            nextQrPlanId = Math.max(...qrPlans.map(p => p.id)) + 1;
+            localStorage.setItem(QR_PLANS_KEY, JSON.stringify({ plans: qrPlans }));
+          }
+        }
+      } catch(e) {}
+    });
+    updateReceiverBar();
+  } catch(e) { console.warn('Supabase load failed:', e); }
+}
+
+// ── AUTH ──
+function checkLogin(){
+  sbClient.auth.getSession().then(({ data: { session } }) => {
+    if(session){ showApp(); } else { showLoginScreen(); }
+  });
+}
+function showLoginScreen(){
+  document.getElementById("login-screen").classList.add("visible");
+  document.getElementById("logout-btn").style.display = "none";
+  document.getElementById("edit-receiver-btn").style.display = "none";
+  document.querySelector(".bottomnav").style.display = "none";
+  document.querySelector(".main").style.display = "none";
+  setTimeout(()=>document.getElementById("login-username").focus(), 200);
+}
+function showApp(){
+  document.getElementById("login-screen").classList.remove("visible");
+  document.getElementById("logout-btn").style.display = "";
+  document.getElementById("edit-receiver-btn").style.display = "";
+  document.querySelector(".bottomnav").style.display = "";
+  document.querySelector(".main").style.display = "";
+}
+async function doLogin(){
+  const email = document.getElementById("login-username").value.trim();
+  const password = document.getElementById("login-password").value;
+  const errEl = document.getElementById("login-error");
+  const uInput = document.getElementById("login-username");
+  const pInput = document.getElementById("login-password");
+  uInput.classList.remove("error"); pInput.classList.remove("error");
+  errEl.classList.remove("show");
+  if(!email || !password){
+    errEl.textContent = "❌ Please enter your email and password.";
+    errEl.classList.add("show"); return;
+  }
+  errEl.textContent = "⏳ Signing in..."; errEl.classList.add("show");
+  const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+  if(error){
+    errEl.textContent = "❌ " + error.message;
+    errEl.classList.add("show");
+    uInput.classList.add("error"); pInput.classList.add("error");
+    pInput.value = "";
+    setTimeout(()=>{ errEl.classList.remove("show"); uInput.classList.remove("error"); pInput.classList.remove("error"); }, 4000);
+  } else {
+    errEl.classList.remove("show");
+    showApp();
+  }
+}
+async function doLogout(){
+  if(!confirm("Log out of ReiPays?")) return;
+  await sbClient.auth.signOut();
+  showLoginScreen();
+  document.getElementById("login-username").value = "";
+  document.getElementById("login-password").value = "";
+}
+function toggleEye(){
+  const inp = document.getElementById("login-password");
+  const btn = document.getElementById("eye-btn");
+  if(inp.type === "password"){ inp.type = "text"; btn.textContent = "🙈"; }
+  else { inp.type = "password"; btn.textContent = "👁️"; }
+}
+
+// ── REGISTER ──
+function toggleRegister(){
+  const sec = document.getElementById('register-section');
+  const isHidden = sec.style.display === 'none';
+  sec.style.display = isHidden ? '' : 'none';
+  if(isHidden){
+    document.getElementById('reg-name').value='';
+    document.getElementById('reg-username').value='';
+    document.getElementById('reg-password').value='';
+    document.getElementById('register-error').style.display='none';
+    document.getElementById('register-success').style.display='none';
+  }
+}
+function toggleRegEye(){
+  const inp = document.getElementById('reg-password');
+  const btn = document.getElementById('reg-eye-btn');
+  if(inp.type === 'password'){ inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
+}
+async function doRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('register-error');
+  const successEl = document.getElementById('register-success');
+  errEl.style.display = 'none'; errEl.textContent = '';
+  successEl.style.display = 'none';
+  if(!name || !email || !password){ errEl.textContent = '❌ All fields are required.'; errEl.style.display='block'; return; }
+  if(password.length < 6){ errEl.textContent = '❌ Password must be at least 6 characters.'; errEl.style.display='block'; return; }
+  if(!email.includes('@')){ errEl.textContent = '❌ Please enter a valid email address.'; errEl.style.display='block'; return; }
+  errEl.textContent = '⏳ Creating account...'; errEl.style.display='block';
+  const { data, error } = await sbClient.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: name } }
+  });
+  if(error){
+    errEl.textContent = '❌ ' + error.message;
+    errEl.style.display = 'block';
+  } else {
+    errEl.style.display = 'none';
+    successEl.textContent = '✅ Account created! Check your email to confirm, then sign in.';
+    successEl.style.display = 'block';
+    document.getElementById('reg-name').value='';
+    document.getElementById('reg-username').value='';
+    document.getElementById('reg-password').value='';
+  }
+}
+
+// Run auth check on load
+checkLogin();
+
+
+// ── RECEIVER & QR PLANS STATE ──
+const RECV_KEY = 'reipays_receiver';
+const QR_PLANS_KEY = 'reipays_qr_plans';
+let receiverData = { name: '', number: '' };
+let qrPlans = [
+  { id: 1, name: 'Plan 1', image: '' },
+  { id: 2, name: 'Plan 2', image: '' },
+  { id: 3, name: 'Plan 3', image: '' },
+  { id: 4, name: 'Plan 4', image: '' },
+  { id: 5, name: 'Plan 5', image: '' },
+];
+let nextQrPlanId = 6;
+
+function loadReceiverData() {
+  try {
+    const saved = localStorage.getItem(RECV_KEY);
+    if (saved) receiverData = JSON.parse(saved);
+  } catch(e) {}
+  updateReceiverBar();
+}
+function updateReceiverBar() {
+  const hasData = receiverData.name;
+  document.getElementById('recv-name-disp').textContent = hasData ? receiverData.name : '';
+  document.getElementById('recv-num-disp').textContent = (hasData && receiverData.number) ? '· ' + receiverData.number : '';
+  document.getElementById('recv-unset-msg').style.display = hasData ? 'none' : '';
+  document.getElementById('recv-name-disp').style.display = hasData ? '' : 'none';
+}
+function openReceiverModal() {
+  document.getElementById('recv-name-input').value = receiverData.name || '';
+  document.getElementById('recv-num-input').value = receiverData.number || '';
+  openModal('receiver-modal');
+}
+async function saveReceiver() {
+  const name = document.getElementById('recv-name-input').value.trim();
+  const number = document.getElementById('recv-num-input').value.trim();
+  if (!name) { showToast('Receiver name is required!', 'error'); return; }
+  receiverData = { name, number };
+  localStorage.setItem(RECV_KEY, JSON.stringify(receiverData));
+  await saveSettingToSupabase('receiver', receiverData);
+  updateReceiverBar();
+  showToast('✅ Receiver saved!', 'success');
+  closeModal('receiver-modal');
+}
+
+// ── QR PLANS ──
+function loadQRPlans() {
+  try {
+    const saved = localStorage.getItem(QR_PLANS_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data && data.plans && data.plans.length) {
+        qrPlans = data.plans;
+        nextQrPlanId = Math.max(...qrPlans.map(p => p.id)) + 1;
+      }
+    }
+  } catch(e) {}
+}
+function collectQRPlanNames() {
+  qrPlans.forEach(plan => {
+    const inp = document.getElementById('qr-plan-name-' + plan.id);
+    if (inp) plan.name = inp.value.trim() || plan.name;
+  });
+}
+async function saveQRPlans() {
+  collectQRPlanNames();
+  localStorage.setItem(QR_PLANS_KEY, JSON.stringify({ plans: qrPlans }));
+  await saveSettingToSupabase('qr_plans', qrPlans);
+}
+async function saveQRPlansAndClose() {
+  await saveQRPlans();
+  showToast('✅ QR Plans saved!', 'success');
+  setTimeout(() => closeQRAdmin(), 600);
+}
+
+function openQRAdmin() {
+  closeModal('receiver-modal');
+  loadQRPlans();
+  renderQRAdmin();
+  document.getElementById('qr-admin-overlay').classList.add('open');
+}
+function shareQRPaymentLink() {
+  const link = window.location.href.split('?')[0] + '?view=customer';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>showToast('🔗 Payment link copied!','success')).catch(()=>fallbackCopy(link));
+  } else { fallbackCopy(link); }
+}
+function closeQRAdmin() {
+  if(!confirm('Are you sure you want to close without Saving?')) return;
+  document.getElementById('qr-admin-overlay').classList.remove('open');
+}
+function renderQRAdmin() {
+  const grid = document.getElementById('qr-admin-grid');
+  if (!qrPlans.length) {
+    grid.innerHTML = '<div class="empty" style="color:#4b5563"><div class="e-icon">📷</div><p>No plans yet. Click Add Plan below!</p></div>';
+    return;
+  }
+  grid.innerHTML = qrPlans.map(plan => `
+    <div class="qr-admin-card" id="qr-card-${plan.id}">
+      <div class="qr-admin-card-header">
+        <input type="text" class="qr-plan-name-input" id="qr-plan-name-${plan.id}" value="${plan.name.replace(/"/g,'&quot;')}" placeholder="Plan name..."/>
+        <button class="btn btn-danger btn-sm" onclick="deleteQRPlan(${plan.id})" title="Remove plan">🗑️</button>
+      </div>
+      <div class="qr-image-preview" id="qr-img-preview-${plan.id}">
+        ${plan.image
+          ? `<img src="${plan.image}" alt="${plan.name}" />`
+          : `<div class="qr-placeholder"><span class="qr-ph-icon">📷</span><small>No QR image<br>Upload below</small></div>`}
+      </div>
+      <input type="file" accept="image/*" id="qr-file-${plan.id}" style="display:none" onchange="handleQRUpload(${plan.id},this)"/>
+      <button class="btn btn-ghost btn-sm" style="width:100%;color:#93c5fd;border-color:#334155" onclick="document.getElementById('qr-file-${plan.id}').click()">📤 Upload QR Image</button>
+    </div>
+  `).join('');
+}
+function handleQRUpload(planId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result;
+    const plan = qrPlans.find(p => p.id === planId);
+    if (plan) plan.image = base64;
+    const prev = document.getElementById('qr-img-preview-' + planId);
+    if (prev) prev.innerHTML = `<img src="${base64}" alt="QR"/>`;
+    showToast('QR image uploaded!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+function deleteQRPlan(id) {
+  if (!confirm('Remove this QR plan?')) return;
+  collectQRPlanNames();
+  qrPlans = qrPlans.filter(p => p.id !== id);
+  renderQRAdmin();
+  showToast('Plan removed.', 'success');
+}
+function addQRPlan() {
+  collectQRPlanNames();
+  qrPlans.push({ id: nextQrPlanId++, name: 'Plan ' + nextQrPlanId, image: '' });
+  renderQRAdmin();
+  // Scroll to new card
+  const grid = document.getElementById('qr-admin-grid');
+  setTimeout(() => grid.lastElementChild && grid.lastElementChild.scrollIntoView({ behavior:'smooth', block:'center' }), 100);
+}
+
+// ── CUSTOMER PREVIEW ──
+function openCustomerPreview() {
+  collectQRPlanNames();
+  const recv = receiverData;
+  const title = recv.name ? '💳 ' + recv.name : '💳 InstaPay Payment Plans';
+  const subtitle = recv.number ? recv.number + ' · Select a plan to pay' : 'Select a plan to proceed with payment';
+  let cardsHtml = qrPlans.map(plan => `
+    <div class="cprev-card">
+      <div class="cprev-label">${plan.name}</div>
+      ${plan.image
+        ? `<img src="${plan.image}" class="cprev-qr" alt="${plan.name}"/>`
+        : `<div class="cprev-no-qr">📷 No QR</div>`}
+    </div>
+  `).join('');
+  if (!cardsHtml) cardsHtml = '<p style="color:#4b5563;text-align:center;font-size:0.82rem">No plans added yet.</p>';
+  document.getElementById('customer-preview-content').innerHTML = `
+    <div class="cprev-title">${title}</div>
+    <div class="cprev-subtitle">${subtitle}</div>
+    <div class="cprev-grid">${cardsHtml}</div>
+
+  `;
+  document.getElementById('customer-preview-overlay').classList.add('open');
+}
+function closeCustomerPreview() {
+  document.getElementById('customer-preview-overlay').classList.remove('open');
+}
+
+// Init on load
+loadReceiverData();
+loadQRPlans();
+// Load latest settings from Supabase (overrides localStorage if newer)
+loadSettingsFromSupabase();
+
+
+</script>
+</body>
+</html>
